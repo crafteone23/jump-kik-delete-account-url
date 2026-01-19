@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Delete Your Account — My App</title>
+  <style>
+    body { font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; padding:24px; max-width:700px; margin:auto; }
+    h1 { color:#b01; }
+    button { background:#b01;color:#fff;border:none;padding:10px 16px;border-radius:6px; cursor:pointer; }
+    .note { background:#fff3f3;border-left:4px solid #f4c; padding:12px; margin-top:12px; }
+  </style>
+</head>
+<body>
+  <h1>Delete Your Account</h1>
+  <p>This page starts the account deletion process. For security, you must be signed into your account in the app or web session before deletion proceeds.</p>
+
+  <div class="note">
+    <strong>What deletion does:</strong>
+    <ul>
+      <li>Removes or anonymizes personal data from our active systems.</li>
+      <li>Ends your access to account-only features.</li>
+      <li>Some logs/backups may be retained for legal/compliance purposes.</li>
+    </ul>
+  </div>
+
+  <p>If you are signed in, click the button below to request deletion. You will receive a confirmation after your account is deleted. If you are not signed in, please sign in via the app first.</p>
+
+  <button id="deleteBtn">Request Account Deletion</button>
+
+  <div id="status" style="margin-top:16px;"></div>
+
+  <script>
+    async function postDelete() {
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = 'Processing...';
+      try {
+        // This POST must go to your authenticated delete endpoint.
+        // Replace URL with your real endpoint if different.
+        const resp = await fetch('/api/delete-account', {
+          method: 'POST',
+          credentials: 'include', // send cookies if using cookie auth
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: 'User requested deletion via public page' })
+        });
+        if (resp.ok) {
+          statusEl.textContent = 'Your account deletion request completed successfully.';
+        } else if (resp.status === 401) {
+          statusEl.innerHTML = 'You must be signed in to delete your account. Please sign in via the app and try again.';
+        } else {
+          const text = await resp.text();
+          statusEl.textContent = 'Deletion failed: ' + text;
+        }
+      } catch (err) {
+        statusEl.textContent = 'Network error: ' + err.message;
+      }
+    }
+
+    document.getElementById('deleteBtn').addEventListener('click', function () {
+      if (!confirm('Are you sure you want to permanently delete your account? This action cannot be undone.')) return;
+      postDelete();
+    });
+  </script>
+</body>
+</html>
